@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>наймаа сайт</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Бөөний Наймаа Про v3 - Бараа засах, устгах эрхтэй</title>
+  
+  <!-- Шаардлагатай сангуудыг дуудаж байна -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    :root {
+      --primary-color: #2c3e50;
+      --accent-color: #8e44ad;
+      --success-color: #27ae60;
+      --danger-color: #e74c3c;
+      --warning-color: #f39c12;
+      --bg-color: #f5f6fa;
+    }
+
+    body {
+      font-family: 'Segoe UI', Roboto, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-color);
+      color: #333;
+    }
+
+    header {
+      background-color: var(--primary-color);
+      color: white;
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 20px auto;
+      padding: 0 20px;
+    }
+
+    .card-panel {
+      background: white;
+      padding: 25px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      margin-bottom: 20px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 768px) {
+      .grid-2, .product-grid {
+        grid-template-columns: 1fr !important;
+      }
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 10px;
+      box-sizing: border-box;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+
+    button.btn {
+      background-color: var(--accent-color);
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+      width: 100%;
+    }
+
+    .notification-alert {
+      background-color: #fce4ec;
+      border-left: 5px solid #d81b60;
+      color: #c2185b;
+      padding: 20px;
+      margin-bottom: 25px;
+      border-radius: 4px;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .product-card {
+      background: white;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 15px;
+      text-align: center;
+    }
+
+    .price {
+      color: var(--success-color);
+      font-weight: bold;
+      font-size: 1.3rem;
+      margin: 5px 0;
+    }
+
+    .qty-btn {
+      background: #eee;
+      border: none;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 1.1rem;
+      border-radius: 4px;
+    }
+
+    .action-btn {
+      border: none;
+      padding: 6px 12px;
+      cursor: pointer;
+      color: white;
+      border-radius: 4px;
+      font-weight: bold;
+      margin: 2px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+
+    table, th, td {
+      border: 1px solid #ddd;
+    }
+
+    th, td {
+      padding: 12px;
+      text-align: left;
+    }
+
+    th {
+      background-color: #f8f9fa;
+    }
+
+    .login-container {
+      max-width: 400px;
+      margin: 80px auto;
+      background: white;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+  </style>
+</head>
+<body>
+
+<div id="app">
+  <!-- Дээд цэс -->
+  <header v-if="loggedInUser">
+    <h2><i class="fa-solid fa-shop"></i> Хөдөө орон нутаг худалдаа</h2>
+    <div>
+      <span style="margin-right: 15px;">
+        <i class="fa-solid fa-circle-user"></i> {{ loggedInUser.name }} 
+        <span v-if="loggedInUser.role === 'admin'">(Админ)</span>
+        <span v-else>({{ loggedInUser.sum }} сум)</span>
+      </span>
+      <button @click="logout" style="background:#e74c3c; border:none; color:white; padding:5px 10px; cursor:pointer; border-radius:4px;">Гарах</button>
+    </div>
+  </header>
+
+  <div class="container">
+    
+    <!-- НЭВТРЭХ ЦОНХ -->
+    <div v-if="!loggedInUser" class="login-container">
+      <h2 style="text-align:center; color:var(--primary-color);">Системд нэвтрэх</h2>
+      <p style="text-align:center; color:gray; font-size:0.9rem;">Туршихдаа <b>admin</b> эсвэл <b>shop1</b> гэж бичээрэй.</p>
+      
+      <div class="form-group">
+        <label>Нэвтрэх нэр (Код):</label>
+        <input type="text" v-model="loginForm.username">
+      </div>
+      <div class="form-group">
+        <label>Нууц үг:</label>
+        <input type="password" v-model="loginForm.password">
+      </div>
+      <button class="btn" @click="handleLogin">Нэвтрэх</button>
+    </div>
+
+
+    <!-- АДМИН СAMБAР (Таны цонх) -->
+    <div v-if="loggedInUser && loggedInUser.role === 'admin'" class="card-panel">
+      <h2><i class="fa-solid fa-user-shield"></i> Админы удирдлагын хэсэг</h2>
+      
+      <!-- ШУУД МЭДЭГДЭЛ -->
+      <div v-if="latestNotification" class="notification-alert">
+        <h3><i class="fa-solid fa-bell fa-bounce"></i> 🚨 ШИНЭ ЗАХИАЛГА ИРЛЭЭ!</h3>
+        <p><strong>Дэлгүүр:</strong> {{ latestNotification.shop }} ({{ latestNotification.location }})</p>
+        <p><strong>Утас:</strong> {{ latestNotification.phone }}</p>
+        <p><strong>Бараанууд:</strong> {{ latestNotification.itemsSummary }}</p>
+        <p><strong>Нийт дүн:</strong> <strong style="color:var(--danger-color); font-size:1.2rem;">{{ latestNotification.total }} ₮</strong></p>
+        <button @click="latestNotification = null" style="padding: 5px 10px; cursor:pointer;">Хаах</button>
+      </div>
+
+      <div class="grid-2">
+        <!-- Сумын дэлгүүр бүртгэх -->
+        <div style="background:#f8f9fa; padding:15px; border-radius:6px; border:1px solid #ddd;">
+          <h3><i class="fa-solid fa-user-plus"></i> Сумын Дэлгүүр Бүртгэх</h3>
+          <div class="form-group"><label>Нэвтрэх нэр:</label><input type="text" v-model="newShop.username"></div>
+          <div class="form-group"><label>Нууц үг:</label><input type="text" v-model="newShop.password"></div>
+          <div class="form-group"><label>Байршил (Аймаг, Сум):</label><input type="text" v-model="newShop.sum"></div>
+          <div class="form-group"><label>Дэлгүүрийн нэр:</label><input type="text" v-model="newShop.name"></div>
+          <div class="form-group"><label>Утас:</label><input type="text" v-model="newShop.phone"></div>
+          <button class="btn" @click="registerShop">Бүртгэх</button>
+        </div>
+
+        <!-- Бараа оруулах / Мөн засаж буй барааны мэдээлэл харагдах хэсэг -->
+        <div style="background:#f8f9fa; padding:15px; border-radius:6px; border:1px solid #ddd;">
+          <h3 v-if="!isEditing"><i class="fa-solid fa-box-open"></i> Шинэ Бараа Нэмэх</h3>
+          <h3 v-else style="color: var(--warning-color);"><i class="fa-solid fa-pen-to-square"></i> Барааны Мэдээлэл Засах</h3>
+          
+          <div class="form-group"><label>Барааны нэр:</label><input type="text" v-model="newProduct.name"></div>
+          <div class="form-group">
+            <label>Төрөл:</label>
+            <select v-model="newProduct.category">
+              <option value="Гоёл чимэглэл">💍 Гоёл чимэглэл</option>
+              <option value="Тоглоом">🧸 Хүүхдийн тоглоом</option>
+              <option value="Гэр ахуй">🏡 Гэр ахуйн жижиг хэрэгсэл</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Багцын үнэ (₮):</label><input type="number" v-model="newProduct.price"></div>
+          <div class="form-group"><label>Савлагаа:</label><input type="text" v-model="newProduct.packInfo"></div>
+          
+          <!-- Хэрэв шинээр нэмж байвал -->
+          <button v-if="!isEditing" class="btn" @click="addProduct">Каталогт Нэмэх</button>
+          
+          <!-- Хэрэв засаж байвал гарч ирэх товчлуурнууд -->
+          <div v-else>
+            <button class="btn" @click="saveProductEdit" style="background-color: var(--warning-color); margin-bottom:10px;">Өөрчлөлтийг хадгалах</button>
+            <button class="btn" @click="cancelEdit" style="background-color: #7f8c8d;">Засахаа болих</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ТАНЫ ОРУУЛСАН БАРААНУУДЫГ ХАСАХ ЗАXАХ ХЭСЭГ (Админ самбар дотор) -->
+      <h3 style="margin-top:40px;"><i class="fa-solid fa-boxes-packing"></i> Борлуулагдаж буй бараанууд (Таны оруулсан барааг засах, хасах хэсэг)</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Барааны нэр</th>
+            <th>Төрөл</th>
+            <th>Багцын үнэ</th>
+            <th>Савлагааны тайлбар</th>
+            <th style="width: 180px;">Үйлдэл</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="(prod, index) in products" :key="prod.id">
+            <td><strong>{{ prod.name }}</strong></td>
+            <td>{{ prod.category }}</td>
+            <td style="color:var(--success-color); font-weight:bold;">{{ prod.price.toLocaleString() }} ₮</td>
+            <td>{{ prod.packInfo }}</td>
+            <td>
+              <!-- ЗАCАХ ТОВЧЛУУР -->
+              <button class="action-btn" @click="startEditProduct(prod)" style="background-color: var(--warning-color);">
+                <i class="fa-solid fa-pen-to-square"></i> Засах
+              </button>
+              <!-- УСТГАХ / ХАСАХ ТОВЧЛУУР -->
+              <button class="action-btn" @click="deleteProduct(index)" style="background-color: var(--danger-color);">
+                <i class="fa-solid fa-trash"></i> Хасах
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+
+    <!-- СУМЫН ДЭЛГҮҮРИЙН ЦОНХ -->
+    <div v-if="loggedInUser && loggedInUser.role === 'shop'" class="card-panel">
+      <h2><i class="fa-solid fa-store"></i> Захиалгын цэс - Бараа харах</h2>
+      <p style="color:gray;">Сайн байна уу? <b>{{ loggedInUser.name }}</b>. Та захиалгаа өгнө үү.</p>
+
+      <!-- Барааны жагсаалт -->
+      <div class="product-grid">
+        <div class="product-card" v-for="prod in products" :key="prod.id">
+          <span style="font-size:0.8rem; background:#eee; padding:3px 8px; border-radius:10px;">{{ prod.category }}</span>
+          <h4 style="margin:10px 0 5px 0;">{{ prod.name }}</h4>
+          <div class="price">{{ prod.price.toLocaleString() }} ₮</div>
+          <p style="font-size:0.85rem; color:gray; margin-bottom:15px;">Савлагаа: {{ prod.packInfo }}</p>
+          <button class="btn" @click="addToCart(prod)"><i class="fa-solid fa-cart-plus"></i> Сагсанд хийх</button>
+        </div>
+      </div>
+
+      <!-- Сагс удирдах хэсэг -->
+      <div v-if="cart.length > 0" style="margin-top:40px; border-top:3px solid var(--accent-color); padding-top:20px;">
+        <h3><i class="fa-solid fa-basket-shopping"></i> Таны сагсалсан бараанууд</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Барааны нэр</th>
+              <th>Багцын үнэ</th>
+              <th style="text-align: center; width: 150px;">Захиалах тоо</th>
+              <th>Нийт дүн</th>
+              <th>Устгах</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="(item, idx) in cart" :key="item.id">
+              <td><strong>{{ item.name }}</strong></td>
+              <td>{{ item.price.toLocaleString() }} ₮</td>
+              <td style="text-align: center;">
+                <button class="qty-btn" @click="changeQty(idx, -1)">-</button>
+                <span style="margin: 0 15px; font-weight:bold;">{{ item.qty }}</span>
+                <button class="qty-btn" @click="changeQty(idx, 1)">+</button>
+              </td>
+              <td style="font-weight:bold; color:var(--success-color);">{{ (item.price * item.qty).toLocaleString() }} ₮</td>
+              <td>
+                <button @click="removeFromCart(idx)" style="color:var(--danger-color); border:none; background:none; cursor:pointer;">
+                  <i class="fa-solid fa-trash-can"></i> Хасах
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div style="text-align: right; margin: 20px 0;">
+          <h2>Нийт захиалгын дүн: <span style="color:var(--danger-color)">{{ cartTotal.toLocaleString() }} ₮</span></h2>
+        </div>
+
+        <button class="btn" @click="submitOrder" style="background-color:var(--danger-color); font-size:1.2rem; padding:15px;">
+          <i class="fa-solid fa-paper-plane"></i> Захиалгыг Админ руу Илгээх
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const { createApp, ref, computed } = Vue;
+
+  createApp({
+    setup() {
+      const loggedInUser = ref(null);
+      const loginForm = ref({ username: '', password: '' });
+      const latestNotification = ref(null);
+      
+      // Засах төлөвийг удирдах хувьсагчууд
+      const isEditing = ref(false);
+      const editingProductId = ref(null);
+
+      // Жишээ хэрэглэгчид
+      const registeredShops = ref([
+        { username: 'admin', password: '123', role: 'admin', name: ' Админ (Та)', sum: 'Улаанбаатар', phone: '80002202' },
+        { username: 'shop1', password: '111', role: 'shop', name: 'Хангайн Оргил Дэлгүүр', sum: 'Завхан, Тосонцэнгэл', phone: '88991122' }
+      ]);
+
+      // Жишээ бараанууд
+      const products = ref([
+        { id: 1, name: 'Солонгон шигтгээтэй гоёлын ээмэг', category: 'Гоёл чимэглэл', price: 18000, packInfo: '1 боодолд 12 хос' },
+        { id: 2, name: 'Охидын үсний өнгөлөг хавчаар', category: 'Гоёл чимэглэл', price: 15000, packInfo: '1 багцад 24 ширхэг' },
+        { id: 3, name: 'Хүүхдийн лего эвлүүлдэг тоглоом', category: 'Тоглоом', price: 45000, packInfo: '1 блок дотроо 5 хайрцаг' },
+        { id: 4, name: 'Удирдлагатай жижиг машин', category: 'Тоглоом', price: 60000, packInfo: '1 хайрцагт 3 ширхэг' }
+      ]);
+
+      const newShop = ref({ username: '', password: '', role: 'shop', sum: '', name: '', phone: '' });
+      const newProduct = ref({ name: '', category: 'Гоёл чимэглэл', price: null, packInfo: '' });
+      const cart = ref([]);
+
+      const handleLogin = () => {
+        const user = registeredShops.value.find(u => u.username === loginForm.value.username && u.password === loginForm.value.password);
+        if (user) { loggedInUser.value = user; cart.value = []; } 
+        else { alert('Нууц үг буруу!'); }
+      };
+
+      const logout = () => { loggedInUser.value = null; };
+
+      const registerShop = () => {
+        registeredShops.value.push({ ...newShop.value });
+        alert('Дэлгүүр бүртгэгдлээ!');
+        newShop.value = { username: '', password: '', role: 'shop', sum: '', name: '', phone: '' };
+      };
+
+      // 1. БAРAА ШИНЭЭР НЭМЭХ
+      const addProduct = () => {
+        if (!newProduct.value.name || !newProduct.value.price) return;
+        products.value.push({ id: Date.now(), ...newProduct.value });
+        alert('Шинэ бараа нэмэгдлээ!');
+        newProduct.value = { name: '', category: 'Гоёл чимэглэл', price: null, packInfo: '' };
+      };
+
+      // 2. БАРАА УСТГАХ / ХАСАХ ФУНКЦ
+      const deleteProduct = (index) => {
+        if (confirm("Та энэ барааг каталогоос бүрмөсөн хасахдаа итгэлтэй байна уу?")) {
+          products.value.splice(index, 1);
+        }
+      };
+
+      // 3. БАРАА ЗАСАХЫГ ЭХЛҮҮЛЭХ
+      const startEditProduct = (product) => {
+        isEditing.value = true;
+        editingProductId.value = product.id;
+        // Сонгосон барааны мэдээллийг форм руу хуулж харуулна
+        newProduct.value = { ...product };
+      };
+
+      // 4. ЗАССАН МЭДЭЭЛЛИЙГ ХАДГАЛАХ
+      const saveProductEdit = () => {
+        const index = products.value.findIndex(p => p.id === editingProductId.value);
+        if (index !== -1) {
+          products.value[index] = { ...newProduct.value, id: editingProductId.value };
+          alert('Барааны мэдээлэл амжилттай шинэчлэгдлээ!');
+          cancelEdit();
+        }
+      };
+
+      // Засахаа болих / Формыг цэвэрлэх
+      const cancelEdit = () => {
+        isEditing.value = false;
+        editingProductId.value = null;
+        newProduct.value = { name: '', category: 'Гоёл чимэглэл', price: null, packInfo: '' };
+      };
+
+      // Сагсны функцүүд
+      const addToCart = (product) => {
+        const existingItem = cart.value.find(item => item.id === product.id);
+        if (existingItem) { existingItem.qty += 1; } 
+        else { cart.value.push({ ...product, qty: 1 }); }
+      };
+
+      const changeQty = (index, amount) => {
+        cart.value[index].qty += amount;
+        if (cart.value[index].qty <= 0) removeFromCart(index);
+      };
+
+      const removeFromCart = (index) => { cart.value.splice(index, 1); };
+
+      const cartTotal = computed(() => {
+        return cart.value.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      });
+
+      const submitOrder = () => {
+        const itemsNames = cart.value.map(i => `${i.name} (${i.qty} багц)`).join(', ');
+        latestNotification.value = {
+          shop: loggedInUser.value.name, location: loggedInUser.value.sum, phone: loggedInUser.value.phone,
+          itemsSummary: itemsNames, total: cartTotal.value.toLocaleString()
+        };
+        alert(`Захиалга амжилттай илгээгдлээ!`);
+        cart.value = [];
+        logout();
+      };
+
+      return {
+        loggedInUser, loginForm, newShop, newProduct, registeredShops, products, cart, latestNotification, isEditing,
+        handleLogin, logout, registerShop, addProduct, deleteProduct, startEditProduct, saveProductEdit, cancelEdit,
+        addToCart, changeQty, removeFromCart, cartTotal, submitOrder
+      };
+    }
+  }).mount('#app');
+</script>
+
+</body>
+</html>
+    
+  </body>
+  
+</html>
